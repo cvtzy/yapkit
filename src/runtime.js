@@ -111,7 +111,7 @@ ui.innerHTML = `
     <section id="credits" hidden>
       <h2>YapKit</h2><p>Created and maintained by <strong>cvtzy</strong>.</p>
       <h2>Inspiration</h2><p><a href="https://www.yapin.gg/" rel="noopener noreferrer" target="_blank">Yapin</a> inspired YapKit and is the platform it’s built for.</p>
-      <h2>Bundled themes</h2><p>Original Yap++ theme attribution is included in the <a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE" rel="noopener noreferrer" target="_blank">NOTICE</a>.</p>
+      <h2>Bundled themes</h2><p>Attribution for themes bundled with YapKit is listed in the <a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE" rel="noopener noreferrer" target="_blank">NOTICE</a>.</p>
     </section>
   </main>
   <p class="status" role="status"></p><footer><span>YapKit · cvtzy</span><a href="https://github.com/cvtzy/yapkit" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>
@@ -134,7 +134,7 @@ function options(id, entries) {
     get(id).append(item);
   }
 }
-options('theme',[['','Yappin default'],...Object.keys(palettes).map(x=>[x,x]),...Object.keys(LEGACY_THEMES).map(x=>[x,'Yap++ · '+x.replace(/\.css$/,'').replaceAll('_',' ')])]);
+options('theme',[['','Yappin default'],...Object.keys(palettes).map(x=>[x,x]),...Object.keys(LEGACY_THEMES).map(x=>[x,'YapKit · '+x.replace(/\.css$/,'').replaceAll('_',' ')])]);
 options('font',[['default','Yappin default'],['system','System sans'],['round','Rounded'],['mono','Monospace'],['serif','Georgia'],['verdana','Verdana']]);
 const groups = ['Quick tools',...new Set(all.slice(1).map(p=>p[2]).sort())];
 options('category',[['','All categories'],...groups.map(x=>[x,x])]);

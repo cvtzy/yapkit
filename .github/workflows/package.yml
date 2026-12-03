@@ -63,11 +63,11 @@ jobs:
         with:
           packages: platforms;android-35 build-tools;35.0.0
       - run: gradle --no-daemon -p android assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk yapkit-1.2.3-android.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk yapkit-1.2.4-android.apk
       - uses: actions/upload-artifact@v6
         with:
           name: android
-          path: yapkit-1.2.3-android.apk
+          path: yapkit-1.2.4-android.apk
           if-no-files-found: error
   publish:
     needs: [desktop, android]
@@ -92,11 +92,11 @@ jobs:
           for ext in exe dmg apk deb rpm; do
             compgen -G "packages/*.$ext" >/dev/null
           done
-          cp release/bookmarklet.txt packages/yapkit-1.2.3-bookmarklet.txt
+          cp release/bookmarklet.txt packages/yapkit-1.2.4-bookmarklet.txt
           cp release/update.json packages/update.json
           (cd packages && sha256sum -- * > SHA256SUMS.txt)
-          if gh release view yapkit-v1.2.3 >/dev/null 2>&1; then
-            gh release upload yapkit-v1.2.3 packages/* --clobber
+          if gh release view yapkit-v1.2.4 >/dev/null 2>&1; then
+            gh release upload yapkit-v1.2.4 packages/* --clobber
           else
-            gh release create yapkit-v1.2.3 packages/* --target "$GITHUB_SHA" --title "yapkit-v1.2.3" --notes-file RELEASE.md
+            gh release create yapkit-v1.2.4 packages/* --target "$GITHUB_SHA" --title "yapkit-v1.2.4" --notes-file RELEASE.md
           fi

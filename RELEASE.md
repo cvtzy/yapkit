@@ -1,1 +1,1 @@
-YapKit 1.2.3 moves Dynamic Notch to the top center and gives the assistant a chat panel with local history, automatic titles, renaming, and deletion. Weather has been removed. Desktop Groq requests use the recent conversation for context and still require your own GROQ_API_KEY.
+YapKit 1.2.4 updates the Credits panel, bundled theme labels, and README to use YapKit branding.
