@@ -16,7 +16,10 @@ ipcMain.handle('yapkit:ask', async (event, request) => {
   if (!frame || frame.parent || !isYappin(frame.url)) return {error:'Open Yapin in the main window.'};
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) return {error:'Set GROQ_API_KEY in the desktop app’s environment and restart.'};
-  const {prompt,image} = request || {};
+  const {prompt,image,history} = request || {};
+  const context = Array.isArray(history) ? history.slice(-10).filter(message =>
+    ['user','assistant'].includes(message?.role) && typeof message.text === 'string')
+    .map(({role,text}) => ({role,content:text.slice(0,4000)})) : [];
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 4000 ||
       typeof image !== 'string' || image.length > 1340000 ||
       (image && !/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+={0,2}$/i.test(image))) {
@@ -36,6 +39,7 @@ ipcMain.handle('yapkit:ask', async (event, request) => {
         model:'qwen/qwen3.8-27b',
         messages:[
           {role:'system',content:'You are yapkit:latest. Be a kind, brief and productive helper. Help with everyday questions, tasks, and images the user shares. You cannot access Yapin messages, accounts, or calls. YapKit handles explicit plugin commands locally.'},
+          ...context,
           {role:'user',content}
         ],
         max_completion_tokens:768

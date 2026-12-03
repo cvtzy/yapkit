@@ -1,10 +1,10 @@
 const key = 'yapkit.rebuild.preferences';
-const all = [ ['center-notch','Dynamic Notch','Quick tools','Center clock, YapKit assistant, weather shortcut, calendar notes, and call navigation'], ...cssPlugins, ...actionPlugins];
+const all = [ ['center-notch','Dynamic Notch','Quick tools','Top clock, saved YapKit chats, calendar notes, and call navigation'], ...cssPlugins, ...actionPlugins];
 const range = {size:[12,25,15], line:[12,22,15], radius:[0,24,8], opacity:[0,100,45], duration:[0,600,220], offset:[0,40,0], spacing:[0,20,0], saturation:[0,160,100]};
 const fonts = {default:'inherit', system:'system-ui,sans-serif', round:'ui-rounded,system-ui,sans-serif', mono:'ui-monospace,monospace', serif:'Georgia,serif', verdana:'Verdana,sans-serif'};
 const tabs = ['plugins','look','profile','developer','credits'];
 const colors = ['accent','surface','panel','text'];
-const defaults = {theme:'',font:'default',side:'right',background:'',enabled:[],custom:[],weatherCity:'',calendarNotes:{},motion:'soft',notch:'label',tab:'plugins',category:'',enabledOnly:false,...Object.fromEntries(Object.entries(range).map(([id,[,,v]])=>[id,v]))};
+const defaults = {theme:'',font:'default',side:'right',background:'',enabled:[],custom:[],calendarNotes:{},motion:'soft',notch:'label',tab:'plugins',category:'',enabledOnly:false,...Object.fromEntries(Object.entries(range).map(([id,[,,v]])=>[id,v]))};
 const color = value => typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value);
 function imageURL(value) {
   if (typeof value !== 'string' || value.length > 1400000) return '';
@@ -44,7 +44,6 @@ function normalize(input) {
   if (tabs.includes(input.tab)) p.tab = input.tab;
   if (all.some(plugin => plugin[2] === input.category)) p.category = input.category;
   p.enabledOnly = input.enabledOnly === true;
-  if (typeof input.weatherCity === 'string') p.weatherCity = input.weatherCity.slice(0,80);
   p.calendarNotes = Object.fromEntries(Object.entries(input.calendarNotes || {}).slice(0,366)
     .filter(([date,note])=>/^\d{4}-\d{2}-\d{2}$/.test(date) && typeof note === 'string' && note.length <= 140));
   p.background = imageURL(input.background);

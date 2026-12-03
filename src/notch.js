@@ -6,24 +6,27 @@ notch.innerHTML = `
 <section id="center-tools" hidden aria-label="YapKit quick tools">
   <nav aria-label="Quick tools">
     <button type="button" data-tool="assistant" aria-pressed="true">AI</button>
-    <button type="button" data-tool="weather" aria-pressed="false">Weather</button>
     <button type="button" data-tool="calendar" aria-pressed="false">Calendar</button>
     <button type="button" data-tool="call" aria-pressed="false">Call</button>
   </nav>
   <div data-view="assistant">
     <h2>yapkit:latest</h2>
     <p id="yk-ai-hint"></p>
+    <div class="yk-chat-actions">
+      <label>Saved chats <select id="yk-threads"></select></label>
+      <button type="button" id="yk-new-chat">New</button>
+    </div>
+    <div class="yk-chat-actions">
+      <label>Chat title <input id="yk-chat-title" maxlength="80"></label>
+      <button type="button" id="yk-delete-chat">Delete</button>
+    </div>
+    <div id="yk-transcript" role="log" aria-label="AI conversation"></div>
     <form id="yk-ask">
       <label>Ask YapKit<textarea name="prompt" rows="2" maxlength="4000" required placeholder="Ask a question or say “enable Retro grid”"></textarea></label>
       <label id="yk-image-label">Attach an image <input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <button type="submit">Send</button>
     </form>
     <p id="yk-answer" role="status"></p>
-  </div>
-  <div data-view="weather" hidden>
-    <h2>Weather</h2>
-    <form id="yk-weather"><label>City or ZIP code<input name="city" maxlength="80" placeholder="Enter a location" required></label><button>Open forecast ↗</button></form>
-    <p>Opens a forecast in your browser. YapKit keeps your location on this device until you open the forecast.</p>
   </div>
   <div data-view="calendar" hidden>
     <h2>Calendar</h2>
@@ -43,7 +46,6 @@ const toolsNav = notch.querySelectorAll('[data-tool]');
 const views = notch.querySelectorAll('[data-view]');
 const ask = get('yk-ask');
 const calendar = get('yk-calendar');
-const weather = get('yk-weather');
 const replyText = get('yk-answer');
 
 function dateKey(date) {
@@ -72,7 +74,6 @@ function setNotchOpen(open) {
   toolsPanel.hidden = !open;
   trigger.setAttribute('aria-expanded',String(open));
   if (open) {
-    weather.elements.city.value = prefs.weatherCity;
     calendar.elements.note.value = prefs.calendarNotes[calendar.elements.day.value] || '';
     refreshCall();
   }
@@ -116,15 +117,6 @@ calendar.onsubmit = event => {
   button.textContent = save() ? 'Saved' : 'Could not save';
   setTimeout(() => { button.textContent = 'Save note'; },1500);
 };
-weather.onsubmit = event => {
-  event.preventDefault();
-  const city = weather.elements.city.value.trim();
-  if (!city) return;
-  prefs.weatherCity = city;
-  save();
-  window.open('https://www.google.com/search?q='+encodeURIComponent('weather '+city),'_blank','noopener,noreferrer');
-};
-
 const findCallControl = () => [...document.querySelectorAll('button[aria-label],button[title]')].find(button =>
   button.getClientRects().length && /^(leave call|hang up|disconnect|leave voice)$/i.test((button.getAttribute('aria-label') || button.title).trim()));
 function refreshCall() {
@@ -158,30 +150,126 @@ function localPluginCommand(prompt) {
   syncFields();
   return title + (on ? ' is enabled.' : ' is disabled.') + (saved ? '' : ' The change could not be saved.');
 }
+const chatKey = 'yapkit.assistant.chats';
+const threads = get('yk-threads');
+const titleInput = get('yk-chat-title');
+const transcript = get('yk-transcript');
+let chats = [];
+let selectedChat = null;
+let sending = false;
+try {
+  const saved = JSON.parse(localStorage.getItem(chatKey));
+  if (Array.isArray(saved?.chats)) {
+    chats = saved.chats.slice(0,20).filter(chat => typeof chat?.id === 'string' &&
+      typeof chat.title === 'string' && Array.isArray(chat.messages)).map(chat => ({
+        id:chat.id,title:chat.title.slice(0,80),messages:chat.messages.slice(-24)
+          .filter(message => ['user','assistant'].includes(message?.role) && typeof message.text === 'string')
+          .map(message => ({role:message.role,text:message.text.slice(0,4000)}))
+      }));
+    selectedChat = chats.find(chat => chat.id === saved.selected)?.id || chats[0]?.id || null;
+  }
+} catch {}
+const currentChat = () => chats.find(chat => chat.id === selectedChat);
+function saveChats() {
+  try { localStorage.setItem(chatKey,JSON.stringify({chats,selected:selectedChat})); }
+  catch { replyText.textContent = 'Could not save chats in this browser.'; }
+}
+function renderChats() {
+  const chat = currentChat();
+  threads.replaceChildren(new Option('New chat',''));
+  for (const item of chats) threads.add(new Option(item.title,item.id));
+  threads.value = selectedChat || '';
+  titleInput.value = chat?.title || '';
+  titleInput.disabled = !chat;
+  get('yk-delete-chat').disabled = !chat;
+  transcript.replaceChildren();
+  for (const message of chat?.messages || []) {
+    const row = document.createElement('p');
+    const name = document.createElement('strong');
+    name.textContent = message.role === 'user' ? 'You' : 'yapkit:latest';
+    row.append(name,document.createTextNode(message.text));
+    transcript.append(row);
+  }
+  transcript.scrollTop = transcript.scrollHeight;
+}
+function selectChat(id) {
+  selectedChat = id;
+  ask.reset();
+  replyText.textContent = '';
+  saveChats();
+  renderChats();
+}
+threads.onchange = () => selectChat(threads.value || null);
+get('yk-new-chat').onclick = () => { selectChat(null); ask.elements.prompt.focus(); };
+titleInput.onchange = () => {
+  const chat = currentChat();
+  if (!chat) return;
+  chat.title = titleInput.value.trim() || 'Untitled chat';
+  saveChats();renderChats();
+};
+get('yk-delete-chat').onclick = () => {
+  if (!selectedChat || !confirm('Delete this saved YapKit chat?')) return;
+  chats = chats.filter(chat => chat.id !== selectedChat);
+  selectChat(null);
+};
+renderChats();
+
+// Keep editor shortcuts from reaching page-level chat handlers while leaving native text entry intact.
+for (const kind of ['keydown','keypress','keyup']) window.addEventListener(kind,event => {
+  if (toolsPanel.hidden || !event.composedPath().includes(toolsPanel)) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    setNotchOpen(false);
+    trigger.focus();
+  }
+  event.stopImmediatePropagation();
+},true);
+for (const kind of ['input','beforeinput','paste','compositionstart','compositionupdate','compositionend']) {
+  toolsPanel.addEventListener(kind,event => event.stopPropagation());
+}
+
 ask.onsubmit = async event => {
   event.preventDefault();
   const prompt = ask.elements.prompt.value.trim();
   const image = ask.elements.image.files[0];
-  if (!prompt) return;
-  const local = image ? null : localPluginCommand(prompt);
-  if (local) { replyText.textContent = local; return; }
-  if (!hasGroq) { replyText.textContent = 'Try “enable Retro grid” or “disable Retro grid”.'; return; }
+  if (!prompt || sending) return;
+  let chat = currentChat();
+  if (!chat) {
+    if (chats.length >= 20) {replyText.textContent = 'Delete a saved chat before starting another.';return;}
+    chat = {id:crypto.randomUUID(),title:prompt.replace(/\s+/g,' ').slice(0,48),messages:[]};
+    chats.unshift(chat);
+    selectedChat = chat.id;
+  }
+  const history = chat.messages.slice(-10);
+  chat.messages.push({role:'user',text:prompt});
+  ask.reset();
+  renderChats();saveChats();
+  sending = true;
   const button = ask.querySelector('button');
   button.disabled = true;
   replyText.textContent = 'Thinking…';
+  let answer;
   try {
-    let data = '';
-    if (image) {
-      if (image.size > 1000000 || !['image/png','image/jpeg','image/webp'].includes(image.type)) {
-        throw Error('Choose a PNG, JPEG, or WebP under 1 MB.');
+    answer = image ? null : localPluginCommand(prompt);
+    if (!answer && !hasGroq) answer = 'General AI and image analysis are available in the desktop app. Try “enable Retro grid” here.';
+    if (!answer) {
+      let data = '';
+      if (image) {
+        if (image.size > 1000000 || !['image/png','image/jpeg','image/webp'].includes(image.type)) throw Error('Choose a PNG, JPEG, or WebP under 1 MB.');
+        data = 'data:'+image.type+';base64,'+btoa(Array.from(new Uint8Array(await image.arrayBuffer()),byte=>String.fromCharCode(byte)).join(''));
       }
-      data = 'data:'+image.type+';base64,'+btoa(Array.from(new Uint8Array(await image.arrayBuffer()),byte=>String.fromCharCode(byte)).join(''));
+      const result = await desktopAsk({prompt,image:data,history});
+      if (!result.text) throw Error(result.error || 'No response.');
+      answer = result.text;
     }
-    const result = await desktopAsk({prompt,image:data});
-    replyText.textContent = result.text || result.error;
+    chat.messages.push({role:'assistant',text:answer.slice(0,4000)});
+    chat.messages = chat.messages.slice(-24);
+    if (chats.includes(chat)) saveChats();
+    if (selectedChat === chat.id) {replyText.textContent = '';renderChats();}
   } catch(error) {
-    replyText.textContent = error.message;
+    if (selectedChat === chat.id) replyText.textContent = error.message;
   } finally {
+    sending = false;
     button.disabled = false;
   }
 };
