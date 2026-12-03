@@ -1,4 +1,4 @@
-const {app, BrowserWindow, shell, session} = require('electron');
+const {app, BrowserWindow, shell, session, ipcMain} = require('electron');
 const path = require('node:path');
 
 const home = 'https://www.yapin.gg/';
@@ -9,6 +9,47 @@ function isYappin(value) {
       ['yapin.gg', 'www.yapin.gg'].includes(url.hostname);
   } catch { return false; }
 }
+
+const pendingAssistant = new Set();
+ipcMain.handle('yapkit:ask', async (event, request) => {
+  const frame = event.senderFrame;
+  if (!frame || frame.parent || !isYappin(frame.url)) return {error:'Open Yapin in the main window.'};
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return {error:'Set GROQ_API_KEY in the desktop app’s environment and restart.'};
+  const {prompt,image} = request || {};
+  if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 4000 ||
+      typeof image !== 'string' || image.length > 1340000 ||
+      (image && !/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/]+={0,2}$/i.test(image))) {
+    return {error:'Invalid prompt or image.'};
+  }
+  const sender = event.sender.id;
+  if (pendingAssistant.has(sender)) return {error:'Wait for the current request to finish.'};
+  pendingAssistant.add(sender);
+  try {
+    const content = image ? [{type:'text',text:prompt},{type:'image_url',image_url:{url:image}}] : prompt;
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      redirect:'error',
+      signal:AbortSignal.timeout(25000),
+      headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'qwen/qwen3.8-27b',
+        messages:[
+          {role:'system',content:'You are yapkit:latest. Be a kind, brief and productive helper. Help with everyday questions, tasks, and images the user shares. You cannot access Yapin messages, accounts, or calls. YapKit handles explicit plugin commands locally.'},
+          {role:'user',content}
+        ],
+        max_completion_tokens:768
+      })
+    });
+    if (!response.ok) return {error:'Groq returned HTTP '+response.status+'. Check your key, model access, or usage limits.'};
+    const result = await response.json();
+    return {text:result.choices?.[0]?.message?.content || '',error:'Groq returned no answer.'};
+  } catch {
+    return {error:'Could not reach Groq. Try again in a moment.'};
+  } finally {
+    pendingAssistant.delete(sender);
+  }
+});
 
 function external(value) {
   try {

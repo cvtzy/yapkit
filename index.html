@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="YapKit adds themes, plugins, and quick tools to your Yapin experience.">
+<title>YapKit · Make chat yours</title>
+<style>
+:root{color-scheme:dark;--bg:#131016;--text:#f8edf8;--muted:#d1bfd5;--accent:#f29cde;--line:#6c4e6f;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse at 75% 8%,#4b224c 0,transparent 38%),var(--bg)}
+a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+header,main,footer{max-width:1080px;margin:auto;padding-inline:24px}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:20px}
+header{border-bottom:1px solid var(--line)}
+.brand{font-size:1.2rem;font-weight:850;color:var(--text);text-decoration:none}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:36px;padding-block:clamp(42px,9vw,100px)}
+h1,h2,p{margin:0}h1{font-size:clamp(3rem,9vw,7rem);letter-spacing:-.075em;line-height:.94;max-width:10ch}
+h2{font-size:1.2rem;margin-bottom:6px}p{color:var(--muted)}
+.version{display:inline-block;margin-bottom:16px;color:var(--accent);font:700 .9rem ui-monospace,monospace}
+.hero p{max-width:44ch;margin-top:20px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.actions a{padding:9px 13px;border:1px solid var(--line);border-radius:11px;font-weight:700;text-decoration:none}
+.actions a:first-child{background:var(--accent);color:#241728;border-color:transparent}
+.demo,.card{border:1px solid var(--line);border-radius:18px;background:#281c2cc7;padding:18px}
+.demo{box-shadow:0 20px 50px #0006;transform:rotate(-2deg)}
+.demo code{display:block;white-space:normal;color:#f5c4ed;margin-top:10px}
+.demo p{margin-top:6px}
+.dock{margin:22px auto 0;width:max-content;border:1px solid var(--line);border-radius:18px 18px 5px 5px;padding:6px 12px;background:#1b1421;color:var(--accent);font-weight:750}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.guide{margin-top:42px;padding-block:20px;border-top:1px solid var(--line)}.guide ol{padding-left:20px;color:var(--muted)}
+footer{color:var(--muted);font-size:.9rem}
+@media(max-width:720px){.hero,.cards{grid-template-columns:1fr}.demo{transform:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#">✦ YapKit</a><a href="https://github.com/cvtzy/yapkit">GitHub ↗</a></header>
+<main>
+<section class="hero">
+  <div><span class="version">VERSION 1.2.2</span><h1>Make chat yours.</h1><p>Customize Yapin with 91 themes, 57 plugins, and a settings panel that remembers your choices on this device.</p>
+  <div class="actions"><a href="https://github.com/cvtzy/yapkit/releases">App downloads</a><a href="#bookmarklet">Set up the bookmarklet</a></div></div>
+  <div class="demo"><h2>Dynamic Notch</h2><p>Optional quick tools at the bottom of chat.</p><code>AI · Weather · Calendar · Call</code><div class="dock" aria-hidden="true">✦ YapKit &nbsp; 9:41</div></div>
+</section>
+<section class="cards" aria-label="What you can do">
+  <article class="card"><h2>Style your chat</h2><p>Try Liquid Glass, create your own palette, add a wallpaper, and tune spacing and motion.</p></article>
+  <article class="card"><h2>Keep tools nearby</h2><p>The center notch has a clock, calendar notes, a forecast shortcut, and access to Yapin’s visible call controls.</p></article>
+  <article class="card"><h2>Ask YapKit</h2><p>Toggle plugins with commands like “enable Retro grid.” Desktop users can also ask questions or analyze a selected image with their own Groq key.</p></article>
+</section>
+<section class="guide" id="bookmarklet"><h2>Install the bookmarklet</h2><ol><li>Open the <a href="https://raw.githubusercontent.com/cvtzy/yapkit/main/release/bookmarklet.txt">bookmarklet text</a> and copy the whole line.</li><li>Paste it into the URL field of a new bookmark.</li><li>Click that bookmark while you’re on Yapin. Enable Dynamic Notch from the top of the Plugins panel.</li></ol></section>
+</main>
+<footer><span>Created by cvtzy · Inspired by Yapin</span><a href="https://github.com/cvtzy/yapkit">Source code ↗</a></footer>
+</body>
+</html>

@@ -16,7 +16,7 @@ jobs:
       matrix:
         include:
           - { runner: windows-2025, args: '--win nsis --x64', id: windows, glob: '*.exe' }
-          - { runner: macos-15, args: '--mac dmg --arm64 --x64', id: macos, glob: '*.dmg' }
+          - { runner: macos-latest, args: '--mac dmg --arm64 --x64', id: macos, glob: '*.dmg' }
           - { runner: ubuntu-24.04, args: '--linux deb rpm --x64', id: linux, glob: '*.[dr][ep][bm]' }
     runs-on: ${{ matrix.runner }}
     steps:
@@ -63,11 +63,11 @@ jobs:
         with:
           packages: platforms;android-35 build-tools;35.0.0
       - run: gradle --no-daemon -p android assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk yapkit-rebuilt-android.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk yapkit-1.2.2-android.apk
       - uses: actions/upload-artifact@v6
         with:
           name: android
-          path: yapkit-rebuilt-android.apk
+          path: yapkit-1.2.2-android.apk
           if-no-files-found: error
   publish:
     needs: [desktop, android]
@@ -92,11 +92,11 @@ jobs:
           for ext in exe dmg apk deb rpm; do
             compgen -G "packages/*.$ext" >/dev/null
           done
-          cp release/bookmarklet.txt packages/yapkit-rebuilt-bookmarklet.txt
+          cp release/bookmarklet.txt packages/yapkit-1.2.2-bookmarklet.txt
           cp release/update.json packages/update.json
           (cd packages && sha256sum -- * > SHA256SUMS.txt)
-          if gh release view yapkit-rebuilt >/dev/null 2>&1; then
-            gh release upload yapkit-rebuilt packages/* --clobber
+          if gh release view yapkit-v1.2.2 >/dev/null 2>&1; then
+            gh release upload yapkit-v1.2.2 packages/* --clobber
           else
-            gh release create yapkit-rebuilt packages/* --target "$GITHUB_SHA" --title "YapKit Rebuilt" --notes-file RELEASE.md
+            gh release create yapkit-v1.2.2 packages/* --target "$GITHUB_SHA" --title "yapkit-v1.2.2" --notes-file RELEASE.md
           fi
