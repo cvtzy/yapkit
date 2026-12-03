@@ -21,12 +21,36 @@ section.content{padding:32px 0;border-top:1px solid var(--line)}[role=tablist]{d
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 @media(max-width:720px){.hero{grid-template-columns:1fr;min-height:auto;padding:48px 0;gap:36px}.scene{--yaw:0deg!important;--tilt:0deg!important}.mock{min-height:185px}}
 @media(prefers-reduced-motion:reduce){.scene,.float{transform:none;will-change:auto}.panel.reveal{animation:none}}
+
+.hero-wrap{position:relative;isolation:isolate}
+.aurora{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 55%,transparent)}
+.aurora::before,.aurora::after{content:"";position:absolute;inset:2% -15% 14%;border-radius:45%;background:conic-gradient(from 55deg at 48% 50%,transparent 8%,#5227ff 22%,#7cff67 35%,#5227ff 46%,transparent 66%);filter:blur(54px);opacity:.46;animation:aurora 13s ease-in-out infinite alternate}
+.aurora::after{animation-direction:alternate-reverse;opacity:.3}
+@keyframes aurora{from{transform:translate(-8%,-9%) rotate(-14deg) scale(1.05,.64)}to{transform:translate(12%,13%) rotate(17deg) scale(1.2,.85)}}
+.explorer{display:grid;grid-template-columns:minmax(170px,260px) minmax(0,1fr);gap:22px;align-items:start}
+.branches{position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto;padding:4px 8px 8px 13px;border-left:2px solid var(--line)}
+.branches details{margin:0 0 8px}.branches summary{cursor:pointer;font-weight:750;min-height:32px}
+.branch-rows{padding:4px 0 6px}.branch-rows button{position:relative;display:block;width:100%;padding:7px 5px 7px 37px;text-align:left;color:var(--muted);background:none;border:0;border-radius:5px;min-height:36px}
+.branch-rows button::before{content:"";position:absolute;left:12px;top:-1px;height:100%;width:1px;background:var(--line)}
+.branch-rows button:last-child::before{height:48%}
+.branch-rows button::after{content:"";position:absolute;left:12px;top:0;width:17px;height:50%;border:solid var(--line);border-width:0 0 1px 1px;border-bottom-left-radius:9px}
+.branch-rows button[aria-current=true]{color:var(--accent);background:#503042}
+.branch-rows button[aria-current=true]::after{border-color:var(--accent);animation:branch-draw .32s ease-out both;transform-origin:left}
+@keyframes branch-draw{from{transform:scaleX(0)}}
+.branches details[open] .branch-rows{animation:enter .25s ease-out}
+#library-search{font:inherit;color:var(--ink);background:#25181e;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;margin:12px 0}
+#library-content ul{padding-left:21px}#library-content li{padding:4px 0}#library-content strong{color:var(--ink)}
+.demo-actions{margin-top:12px}.demo-actions button{background:#503042;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+#demo-thought{margin-top:9px;color:#ffcee0}#demo-thought[data-working]::before{content:"✦ ";display:inline-block;white-space:pre;animation:breathe 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.45;transform:scale(.85)}}
+@media(max-width:650px){.explorer{grid-template-columns:1fr}.branches{position:static;max-height:340px}}
+@media(prefers-reduced-motion:reduce){.aurora::before,.aurora::after,.branches details[open] .branch-rows,.branch-rows button[aria-current=true]::after,#demo-thought[data-working]::before{animation:none}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#">✦ YapKit</a><nav aria-label="Main"><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/cvtzy/yapkit">GitHub ↗</a></nav></header>
+<header><a class="brand" href="#">✦ YapKit</a><nav aria-label="Main"><a href="#features">Features</a><a href="#library">Catalog</a><a href="#install">Install</a></nav></header>
 <main>
-<section class="hero" aria-labelledby="hero-title">
+<div class="hero-wrap"><div class="aurora" aria-hidden="true"></div><section class="hero" aria-labelledby="hero-title">
   <div><span class="version">VERSION 1.2.5</span><h1 id="hero-title">Make chat yours.</h1><p>Give Yapin a new look with 91 themes, 57 opt-in plugins, and quick tools that remember your settings on this device.</p>
   <div class="actions"><a class="action primary" href="https://github.com/cvtzy/yapkit/releases/tag/yapkit-v1.2.5">Download YapKit</a><a class="action" href="#install">Get the bookmarklet</a></div></div>
   <div class="scene" aria-hidden="true">
@@ -35,7 +59,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
     <div class="conversation"><div class="bubble">Anyone tried Liquid Glass?</div><div class="bubble">Just added it with the Retro Grid plugin ✦</div></div></div></div>
     <div class="float">Liquid Glass</div>
   </div>
-</section>
+</section></div>
 <section class="content" id="features" aria-labelledby="feature-title">
   <h2 id="feature-title">Find your setup</h2>
   <div id="feature-tabs" hidden role="tablist" aria-label="Explore features">
@@ -47,7 +71,23 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
   <article id="themes" class="panel"><h3>91 themes, two collections</h3><p>Pick from 36 YapKit palettes, including Liquid Glass, or explore 55 original Yap++ themes in their own group. Fine-tune color, type, spacing, and wallpapers.</p></article>
   <article id="plugins" class="panel"><h3>57 opt-in plugins</h3><p>Try Retro Grid, Starlight, and Comic Cards, or use readable text and reduced motion tools. Preview and save local visual rules in the Developer panel.</p></article>
   <article id="notch" class="panel"><h3>Quick tools at the top</h3><p>Turn on Dynamic Notch from the top of the Plugins list. It sits at the top center of Yapin with a clock, local calendar notes, saved AI chats, and a shortcut to focus Yapin’s visible call controls.</p></article>
-  <article id="assistant" class="panel"><h3>Chat with yapkit:latest</h3><p>Save, rename, and delete conversations on your device. Commands such as “enable Retro grid” run locally. General questions and image analysis use Groq in the desktop app with your own <code>GROQ_API_KEY</code>.</p></article>
+  <article id="assistant" class="panel"><h3>Chat with yapkit:latest</h3><p>Save, rename, and delete conversations on your device. Commands such as “enable Retro grid” run locally. General questions and image analysis use Groq in the desktop app with your own <code>GROQ_API_KEY</code>.</p>
+    <div class="demo-actions"><button id="demo-start" type="button" hidden>Play assistant demo</button></div>
+    <p id="demo-thought" role="status"></p><p id="demo-answer" hidden><strong>Example:</strong> To turn on Retro Grid, open Plugins and search for it, or ask YapKit to enable it.</p>
+  </article>
+</section>
+<section class="content" id="library">
+  <h2>Explore the full catalog</h2>
+  <p>Browse plugins by category, compare install options, and see what you can customize.</p>
+  <label for="library-search">Search all plugins</label>
+  <input id="library-search" type="search" placeholder="Try Retro Grid or Accessibility" autocomplete="off">
+  <div class="explorer">
+    <nav id="branch-menu" class="branches" aria-label="Catalog branches"></nav>
+    <article id="library-content" class="panel" aria-labelledby="catalog-title">
+      <h3 id="catalog-title"></h3><p id="catalog-summary"></p><ul id="catalog-items"></ul>
+    </article>
+  </div>
+  <noscript><p><a href="https://github.com/cvtzy/yapkit/blob/main/src/catalog.js">Browse the plugin catalog on GitHub</a>.</p></noscript>
 </section>
 <section class="content" id="install"><h2>Install YapKit</h2>
   <p>Choose a Windows, macOS, Linux, or Android installer from the <a href="https://github.com/cvtzy/yapkit/releases/tag/yapkit-v1.2.5">v1.2.5 release</a>, or set up the bookmarklet.</p>
@@ -55,6 +95,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
 </section>
 </main>
 <footer><span>Created by cvtzy · Inspired by Yapin</span><a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE">Theme attribution ↗</a></footer>
+<script id="plugin-catalog" type="application/json">[{"id":"center-notch","name":"Dynamic Notch","category":"Quick tools","description":"Top clock, saved YapKit chats, calendar notes, and call navigation"},{"id":"compact","name":"Compact chat","category":"Layout","description":"Tighten message spacing"},{"id":"wide","name":"Full-width chat","category":"Layout","description":"Use all available chat width"},{"id":"focus","name":"Focus mode","category":"Layout","description":"Hide desktop sidebars and server rail"},{"id":"members","name":"Hide member panel","category":"Layout","description":"Reclaim the right side of chat"},{"id":"roomy","name":"Roomy composer","category":"Layout","description":"Give the message editor more height"},{"id":"striped","name":"Alternating rows","category":"Appearance","description":"Add subtle shading to every other message"},{"id":"outline","name":"Mention outlines","category":"Appearance","description":"Outline messages that mention you"},{"id":"monoavatars","name":"Monochrome avatars","category":"Appearance","description":"Desaturate avatars until hovered"},{"id":"roundmedia","name":"Rounded attachments","category":"Appearance","description":"Soften corners on chat media"},{"id":"rules","name":"Message dividers","category":"Appearance","description":"Show a fine rule between messages"},{"id":"hover","name":"Hover highlight","category":"Appearance","description":"Highlight the message under the pointer"},{"id":"smooth","name":"Smooth transitions","category":"Appearance","description":"Animate menu appearance when reduced motion is off"},{"id":"links","name":"Underline links","category":"Accessibility","description":"Make message links easier to recognize"},{"id":"large","name":"Large chat text","category":"Accessibility","description":"Increase chat and composer font size"},{"id":"motion","name":"Reduce motion","category":"Accessibility","description":"Turn off animation and smooth scrolling in chat"},{"id":"focusring","name":"Strong focus rings","category":"Accessibility","description":"Make keyboard focus visible"},{"id":"contrast","name":"High contrast text","category":"Accessibility","description":"Use high-contrast surfaces and text in chat"},{"id":"tracking","name":"Spaced text","category":"Accessibility","description":"Add space for easier reading"},{"id":"wrap","name":"Wrap long text","category":"Accessibility","description":"Wrap long links and unbroken strings"},{"id":"selection","name":"High visibility selection","category":"Accessibility","description":"Use a brighter highlight when selecting text"},{"id":"targets","name":"Larger click targets","category":"Accessibility","description":"Enlarge icon controls on desktop and mobile"},{"id":"compactmedia","name":"Compact media","category":"Media","description":"Limit attachment height"},{"id":"hidepreviews","name":"Hide link previews","category":"Media","description":"Hide visual link cards on this device"},{"id":"hidegif","name":"Hide GIFs","category":"Media","description":"Hide animated GIFs from the message view"},{"id":"hideavatars","name":"Hide avatars","category":"Media","description":"Keep profile pictures out of your view"},{"id":"blur","name":"Blur media until hovered","category":"Media","description":"Soften image and video previews until interaction"},{"id":"code","name":"Readable code blocks","category":"Layout","description":"Increase code block padding and wrapping"},{"id":"quotes","name":"Distinct quotes","category":"Appearance","description":"Give quoted text a clearer edge"},{"id":"quiettime","name":"Quiet timestamps","category":"Appearance","description":"Dim timestamps until their message is hovered"},{"id":"channelpill","name":"Clear active channel","category":"Accessibility","description":"Add a solid marker to the current channel"},{"id":"stack","name":"Stack message content","category":"Layout","description":"Place message headers above the content"},{"id":"fullcode","name":"Expand inline code","category":"Layout","description":"Give inline snippets more breathing room"},{"id":"hidemotion","name":"Hide animated emoji images","category":"Media","description":"Hide GIF-based emoji in chat"},{"id":"bodymeasure","name":"Readable line width","category":"Accessibility","description":"Limit long text lines to about 72 characters"},{"id":"mediaedges","name":"Outline attachments","category":"Accessibility","description":"Make image and video boundaries easier to see"},{"id":"quietrail","name":"Muted server icons","category":"Appearance","description":"Desaturate server icons until hovered or active"},{"id":"emoji","name":"Larger inline emoji","category":"Appearance","description":"Make inline emoji more visible"},{"id":"stable","name":"Stable scrollbars","category":"Layout","description":"Reserve room for scrollbars in chat"},{"id":"composerring","name":"Composer focus border","category":"Chat","description":"Highlight the editor while you type"},{"id":"authors","name":"Author label emphasis","category":"Chat","description":"Make names easier to distinguish visually"},{"id":"replyedge","name":"Reply preview marker","category":"Chat","description":"Mark quoted replies with a colored edge"},{"id":"timestamps","name":"Tabular timestamps","category":"Chat","description":"Give timestamp digits a consistent width"},{"id":"retro-grid","name":"Retro grid","category":"Fun","description":"Give chat a neon grid backdrop"},{"id":"comic","name":"Comic cards","category":"Fun","description":"Add bold ink borders and offset shadows to messages"},{"id":"pixel","name":"Pixel chat","category":"Fun","description":"Give chat a pixel-inspired finish"},{"id":"starlight","name":"Starlight","category":"Fun","description":"Scatter little points of light across chat"},{"id":"candy","name":"Candy links","category":"Fun","description":"Give message links a candy-colored underline"},{"id":"postcards","name":"Postcard media","category":"Fun","description":"Frame attachments like instant photos"},{"id":"arcade","name":"Arcade hover","category":"Fun","description":"Light up a message when you hover it"},{"id":"ink","name":"Ink filter","category":"Fun","description":"Give message images a monochrome ink treatment"},{"id":"sparkle","name":"Sparkle mentions","category":"Fun","description":"Add a small star beside mentioned messages"},{"id":"lift","name":"Floating attachments","category":"Fun","description":"Lift attachments slightly on hover"},{"id":"counter","name":"Composer counter","category":"Chat","description":"Show character and word counts while typing"},{"id":"composer","name":"Focus composer","category":"Shortcuts","description":"Jump to the message box with Alt+J"},{"id":"latest","name":"Jump to latest","category":"Shortcuts","description":"Scroll to the newest visible message with Alt+End"},{"id":"oldest","name":"Jump to top","category":"Shortcuts","description":"Scroll to the top of the loaded messages with Alt+Home"}]</script>
 <script>
 const tablist = document.getElementById('feature-tabs');
 const tabs = [...tablist.querySelectorAll('[role=tab]')];
@@ -106,6 +147,113 @@ window.addEventListener('scroll',scheduleScroll,{passive:true});
 window.addEventListener('resize',scheduleScroll);
 reduce.addEventListener('change',scheduleScroll);
 scheduleScroll();
+const catalog = JSON.parse(document.getElementById('plugin-catalog').textContent);
+const releaseURL = 'https://github.com/cvtzy/yapkit/releases/tag/yapkit-v1.2.5';
+const categories = [...new Set(catalog.map(plugin => plugin.category))];
+const plugins = categories.map(category => ({
+  name:category, summary:'Plugins you can enable in YapKit settings.',
+  items:catalog.filter(plugin => plugin.category === category).map(plugin => ({name:plugin.name,description:plugin.description}))
+}));
+const guides = [
+  {name:'What is YapKit?',summary:'YapKit adds local customization to the Yapin chat page.',items:[
+    {name:'Preferences',description:'Plugin settings, appearance, and calendar notes stay in the browser or app profile.'},
+    {name:'Dynamic Notch',description:'Optional top-center dock. Enable it in Plugins for a clock, saved chats, calendar notes, and a call-controls shortcut.'}
+  ]},
+  {name:'Themes and appearance',summary:'Browse the two groups in the theme picker.',items:[
+    {name:'YapKit palettes',description:'36 palettes, including Liquid Glass.'},
+    {name:'Original Yap++ themes',description:'55 bundled original themes, listed in their own group.'},
+    {name:'Customization',description:'Change palette colors, fonts, spacing, rounding, wallpapers, launcher position, and motion.'}
+  ]},
+  {name:'Developer panel',summary:'Build and test local visual plugins with JSON rules.',items:[
+    {name:'Preview and save',description:'Choose a supported target and property, then preview, save, toggle, or remove a rule.'}
+  ]}
+];
+const installs = [
+  {name:'Bookmarklet',summary:'Runs in your browser when you click the bookmark.',items:[
+    {name:'Bookmarklet text',href:'https://raw.githubusercontent.com/cvtzy/yapkit/main/release/bookmarklet.txt',description:'Copy the entire line into a bookmark URL and click it while on Yapin.'}
+  ]},
+  {name:'Desktop and Android',summary:'Packaged downloads are available from the GitHub release.',items:[
+    {name:'Windows EXE',href:releaseURL,description:'Windows x64.'},
+    {name:'macOS DMG',href:releaseURL,description:'Apple silicon and Intel downloads.'},
+    {name:'Linux DEB and RPM',href:releaseURL,description:'Choose the package format for your distribution.'},
+    {name:'Android APK',href:releaseURL,description:'Debug-signed Android build.'}
+  ]}
+];
+const menu = document.getElementById('branch-menu');
+const search = document.getElementById('library-search');
+const catalogContent = document.getElementById('library-content');
+const catalogItems = document.getElementById('catalog-items');
+const catalogTitle = document.getElementById('catalog-title');
+const catalogSummary = document.getElementById('catalog-summary');
+
+function showCatalog(entry, selected) {
+  for (const button of menu.querySelectorAll('button')) {
+    if (button === selected) button.setAttribute('aria-current','true');
+    else button.removeAttribute('aria-current');
+  }
+  catalogTitle.textContent = entry.name;
+  catalogSummary.textContent = entry.summary;
+  catalogItems.replaceChildren();
+  for (const item of entry.items) {
+    const row = document.createElement('li');
+    const name = document.createElement(item.href ? 'a' : 'strong');
+    if (item.href) name.href = item.href;
+    name.textContent = item.name;
+    row.append(name,document.createTextNode(' — '+item.description));
+    catalogItems.append(row);
+  }
+  catalogContent.classList.remove('reveal');
+  requestAnimationFrame(()=>catalogContent.classList.add('reveal'));
+}
+const sections = [['Getting started',guides],['Plugins · '+catalog.length,plugins],['Install options',installs]];
+let first;
+for (const [label,entries] of sections) {
+  const details = document.createElement('details');
+  details.open = !first;
+  const summary = document.createElement('summary');
+  summary.textContent = label;
+  const rows = document.createElement('div');
+  rows.className = 'branch-rows';
+  for (const entry of entries) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = entry.name;
+    button.onclick = () => {search.value = '';showCatalog(entry,button);};
+    first ||= button;
+    rows.append(button);
+  }
+  details.append(summary,rows);
+  menu.append(details);
+}
+first.click();
+search.addEventListener('input',()=>{
+  const query = search.value.trim().toLowerCase();
+  if (!query) {first.click();return;}
+  const items = catalog.filter(plugin => [plugin.name,plugin.description,plugin.category].some(value=>value.toLowerCase().includes(query)));
+  showCatalog({name:'Plugin search',summary:items.length ? items.length+' matching plugins' : 'No matching plugins.',items});
+});
+
+const start = document.getElementById('demo-start');
+const thought = document.getElementById('demo-thought');
+const answer = document.getElementById('demo-answer');
+const stages = ['Reading the question','Checking the plugin list','Drafting an answer'];
+start.hidden = false;
+start.onclick = async () => {
+  start.disabled = true;
+  answer.hidden = true;
+  if (!reduce.matches) {
+    thought.dataset.working = '';
+    const began = performance.now();
+    for (const stage of stages) {
+      thought.textContent = 'Thinking… '+stage;
+      await new Promise(resolve=>setTimeout(resolve,650));
+    }
+    delete thought.dataset.working;
+    thought.textContent = 'Demo complete · '+((performance.now()-began)/1000).toFixed(1)+'s';
+  } else thought.textContent = 'Demo complete';
+  answer.hidden = false;
+  start.disabled = false;
+};
 </script>
 </body>
 </html>
