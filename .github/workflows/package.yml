@@ -1,0 +1,102 @@
+name: YapKit installers
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'scripts/**', 'themes/**', 'desktop/**', 'android/**', 'package*.json', '.github/workflows/package.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yapkit-release
+  cancel-in-progress: true
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, args: '--win nsis --x64', id: windows, glob: '*.exe' }
+          - { runner: macos-15, args: '--mac dmg --arm64 --x64', id: macos, glob: '*.dmg' }
+          - { runner: ubuntu-24.04, args: '--linux deb rpm --x64', id: linux, glob: '*.[dr][ep][bm]' }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - run: npm ci
+        working-directory: .
+      - run: npm run package -- ${{ matrix.args }}
+        working-directory: .
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.id }}
+          path: dist/${{ matrix.glob }}
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - run: node scripts/build.mjs
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platforms;android-35 build-tools;35.0.0
+      - run: gradle --no-daemon -p android assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk yapkit-rebuilt-android.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android
+          path: yapkit-rebuilt-android.apk
+          if-no-files-found: error
+  publish:
+    needs: [desktop, android]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Verify and publish downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for ext in exe dmg apk deb rpm; do
+            compgen -G "packages/*.$ext" >/dev/null
+          done
+          cp release/bookmarklet.txt packages/yapkit-rebuilt-bookmarklet.txt
+          cp release/update.json packages/update.json
+          (cd packages && sha256sum -- * > SHA256SUMS.txt)
+          if gh release view yapkit-rebuilt >/dev/null 2>&1; then
+            gh release upload yapkit-rebuilt packages/* --clobber
+          else
+            gh release create yapkit-rebuilt packages/* --target "$GITHUB_SHA" --title "YapKit Rebuilt" --notes-file RELEASE.md
+          fi

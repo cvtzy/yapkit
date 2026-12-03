@@ -1,0 +1,44 @@
+{
+  "name": "yapkit",
+  "productName": "YapKit",
+  "version": "1.0.0",
+  "description": "Themes and plugins for Yappin",
+  "author": "cvtzy <cvtzy@users.noreply.github.com>",
+  "homepage": "https://github.com/cvtzy/yapkit-rebuilt",
+  "license": "Apache-2.0",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && electron .",
+    "package": "npm run build && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "com.yapkit.app",
+    "files": [
+      "desktop/main.cjs",
+      "release/preload.cjs",
+      "LICENSE",
+      "NOTICE"
+    ],
+    "artifactName": "yapkit-rebuilt-${os}-${arch}.${ext}",
+    "win": {
+      "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "identity": "-"
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "rpm"
+      ],
+      "category": "Network",
+      "maintainer": "cvtzy <cvtzy@users.noreply.github.com>"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  }
+}

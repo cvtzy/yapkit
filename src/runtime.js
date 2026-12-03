@@ -1,0 +1,321 @@
+const key = 'yapkit.rebuild.preferences';
+const all = [...cssPlugins, ...actionPlugins];
+const range = {size:[12,25,15], line:[12,22,15], radius:[0,24,8], opacity:[0,100,45]};
+const fonts = {default:'inherit', system:'system-ui,sans-serif', round:'ui-rounded,system-ui,sans-serif', mono:'ui-monospace,monospace', serif:'Georgia,serif', verdana:'Verdana,sans-serif'};
+const colors = ['accent','surface','panel','text'];
+const defaults = {theme:'',font:'default',side:'right',background:'',enabled:[],...Object.fromEntries(Object.entries(range).map(([id,[,,v]])=>[id,v]))};
+const color = value => typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value);
+function imageURL(value) {
+  if (typeof value !== 'string' || value.length > 1400000) return '';
+  if (/^data:image\/(png|jpeg|webp|gif|avif);base64,[\da-z+/=]+$/i.test(value)) return value;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return '';
+    if (url.hostname === 'github.com') {
+      const file = url.pathname.match(/^\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+      if (file) return 'https://raw.githubusercontent.com/' + file.slice(1).join('/');
+    }
+    return url.href;
+  } catch { return ''; }
+}
+function normalize(input) {
+  const p = {...defaults};
+  if (!input || typeof input !== 'object') return p;
+  if (Object.hasOwn(palettes,input.theme) || Object.hasOwn(LEGACY_THEMES,input.theme)) p.theme = input.theme;
+  if (Object.hasOwn(fonts,input.font)) p.font = input.font;
+  if (input.side === 'left') p.side = 'left';
+  p.background = imageURL(input.background);
+  for (const id of colors) if (color(input[id])) p[id] = input[id];
+  for (const [id,[min,max]] of Object.entries(range)) {
+    if (Number.isInteger(input[id])) p[id] = Math.min(max,Math.max(min,input[id]));
+  }
+  p.enabled = all.filter(([id]) => Array.isArray(input.enabled) && input.enabled.includes(id)).map(([id])=>id);
+  return p;
+}
+let prefs = normalize();
+try { prefs = normalize(JSON.parse(localStorage.getItem(key))); } catch {}
+const active = id => prefs.enabled.includes(id);
+const root = document.createElement('yapkit-ui');
+const ui = root.attachShadow({mode:'open'});
+const panelSheet = new CSSStyleSheet();
+panelSheet.replaceSync(PANEL_CSS);
+ui.adoptedStyleSheets = [panelSheet];
+const pageSheet = new CSSStyleSheet();
+document.adoptedStyleSheets = [...document.adoptedStyleSheets,pageSheet];
+document.documentElement.append(root);
+
+ui.innerHTML = `
+<button class="launcher" aria-label="Open YapKit">YapKit</button>
+<dialog aria-labelledby="yk-heading">
+  <header><div><h1 id="yk-heading">YapKit</h1><small>Yappin customization</small></div><form method="dialog"><button aria-label="Close YapKit">✕</button></form></header>
+  <nav aria-label="Settings"><button data-tab="plugins" aria-pressed="true">Plugins</button><button data-tab="look" aria-pressed="false">Appearance</button><button data-tab="profile" aria-pressed="false">Preferences</button></nav>
+  <main>
+    <section id="plugins"><div class="filters"><input id="search" type="search" placeholder="Search plugins" aria-label="Search plugins"><select id="category" aria-label="Plugin category"></select><label><input id="enabled" type="checkbox"> Enabled only</label></div><div id="results"></div></section>
+    <section id="look" hidden>
+      <div class="fields" id="controls">
+        <label>Theme<select id="theme"></select></label>
+        <label>Font<select id="font"></select></label>
+        <label>Launcher<select id="side"><option value="right">Bottom right</option><option value="left">Bottom left</option></select></label>
+      </div>
+      <h2>Palette overrides</h2><div class="fields" id="colors"></div>
+      <div class="actions"><button id="reset-colors">Use theme colors</button></div>
+      <h2>Background image</h2>
+      <form class="filters" id="background-form"><input id="url" type="url" aria-label="Background image URL" placeholder="https://example.com/image.webp"><button>Apply URL</button><button type="button" id="clear">Clear</button></form>
+      <div class="actions"><label>Local image <input id="image" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label></div>
+      <div class="preview" id="preview"><span>Background preview</span></div>
+    </section>
+    <section id="profile" hidden>
+      <h2>Preferences backup</h2><p>Export your theme and plugin toggles as JSON.</p>
+      <div class="actions"><button id="export">Export preferences</button><label>Import JSON <input id="import" type="file" accept=".json,application/json"></label></div>
+      <h2>Restore defaults</h2><button id="reset">Reset YapKit preferences</button>
+    </section>
+  </main>
+  <p class="status" role="status"></p><footer><span>YapKit · cvtzy</span><a href="https://github.com/cvtzy/yapkit-rebuilt" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>
+</dialog>`;
+
+const get = id => ui.getElementById(id);
+const status = message => { ui.querySelector('.status').textContent = message; };
+const dialog = ui.querySelector('dialog');
+const launcher = ui.querySelector('.launcher');
+function save() {
+  try { localStorage.setItem(key,JSON.stringify(prefs)); return true; }
+  catch { status('Could not save preferences in this browser.'); return false; }
+}
+function options(id, entries) {
+  for (const [value,label] of entries) {
+    const item = document.createElement('option');
+    item.value = value;
+    item.textContent = label;
+    get(id).append(item);
+  }
+}
+options('theme',[['','Yappin default'],...Object.keys(palettes).map(x=>[x,x]),...Object.keys(LEGACY_THEMES).map(x=>[x,'Yap++ · '+x.replace(/\.css$/,'').replaceAll('_',' ')])]);
+options('font',[['default','Yappin default'],['system','System sans'],['round','Rounded'],['mono','Monospace'],['serif','Georgia'],['verdana','Verdana']]);
+const groups = [...new Set(all.map(p=>p[2]))].sort();
+options('category',[['','All categories'],...groups.map(x=>[x,x])]);
+
+function field(parent,id,label,type,bounds) {
+  const wrapper = document.createElement('label');
+  wrapper.textContent = label;
+  const input = document.createElement('input');
+  input.type = type;
+  input.id = id;
+  if (bounds) [input.min,input.max] = bounds;
+  wrapper.append(input);
+  get(parent).append(wrapper);
+}
+for(const [id,label] of Object.entries({size:'Text size',line:'Line spacing',radius:'Corner radius',opacity:'Image visibility'})) field('controls',id,label,'range',range[id]);
+for(const id of colors) field('colors',id,id[0].toUpperCase()+id.slice(1),'color');
+
+const palette = () => (palettes[prefs.theme] || ['#211b24','#302832','#f098d7','#f3edf4'])
+  .map((value,i) => prefs[['surface','panel','accent','text'][i]] || value);
+function paint() {
+  const [surface,panel,accent,text] = palette();
+  const builtIn = Object.hasOwn(palettes,prefs.theme);
+  const url = prefs.background ? `url(${JSON.stringify(prefs.background)})` : '';
+  root.dataset.side = prefs.side;
+  root.style.setProperty('--accent',accent);
+  get('preview').style.backgroundColor = surface;
+  get('preview').style.backgroundImage = url;
+  pageSheet.replaceSync([
+    Object.hasOwn(LEGACY_THEMES,prefs.theme) ? LEGACY_THEMES[prefs.theme] : '',
+    `html:root{--yk-accent:${accent}}`,
+    (builtIn || prefs.surface) && `.app,.app :is(.main,.chat,.messages,.messages-inner){background-color:${surface}!important}`,
+    (builtIn || prefs.panel) && `.app :is(nav.rail,aside.sidebar,aside.side-panel,.main-head,.composer-box){background-color:${panel}!important}`,
+    (builtIn || prefs.text) && `.app :is(.msg-text,.msg-head,.channel-name,${composer}){color:${text}!important}`,
+    (builtIn || prefs.accent) && `.app :is(.mention,.msg-text a,.sidebar-channel.active){color:${accent}!important}`,
+    (prefs.font !== 'default' || prefs.size !== 15 || prefs.line !== 15) &&
+      `.app :is(.msg-text,${composer}){${prefs.font !== 'default' ? 'font-family:'+fonts[prefs.font]+'!important;' : ''}font-size:${prefs.size}px!important;line-height:${prefs.line/10}!important}`,
+    prefs.radius !== 8 && `.app :is(.composer-box,.msg-image,.link-preview){border-radius:${prefs.radius}px!important}`,
+    url && `html:root{background-color:${surface}!important;background-image:linear-gradient(rgb(20 21 25 / ${1-prefs.opacity/100}),rgb(20 21 25 / ${1-prefs.opacity/100})),${url}!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}html:root body,html:root .app,html:root .app :is(.main,.chat,.messages,.messages-inner,.chat-wrap){background:transparent!important}`,
+    ...cssPlugins.filter(([id])=>active(id)).map(p=>p[4])
+  ].filter(Boolean).join('\n'));
+  refreshChat();
+}
+function syncFields() {
+  for (const id of ['theme','font','side',...Object.keys(range)]) get(id).value = prefs[id];
+  const [surface,panel,accent,text] = palette();
+  for (const [id,value] of Object.entries({surface,panel,accent,text})) get(id).value = value;
+  get('url').value = prefs.background.startsWith('https:') ? prefs.background : '';
+  paint();
+  render();
+}
+function render() {
+  const query = get('search').value.trim().toLowerCase();
+  const container = get('results');
+  container.replaceChildren();
+  for (const group of groups) {
+    if (get('category').value && get('category').value !== group) continue;
+    const rows = all.filter(([id,title,category,description])=>category === group &&
+      (!get('enabled').checked || active(id)) && (title+' '+description).toLowerCase().includes(query));
+    if (!rows.length) continue;
+    const section = document.createElement('details');
+    section.open = true;
+    const summary = document.createElement('summary');
+    summary.textContent = group + ' · ' + rows.length;
+    section.append(summary);
+    for (const [id,title,,description] of rows) {
+      const row = document.createElement('label');
+      row.className = 'plugin';
+      const info = document.createElement('span');
+      const name = document.createElement('strong');
+      const desc = document.createElement('small');
+      name.textContent = title;
+      desc.textContent = description;
+      info.append(name,desc);
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.setAttribute('role','switch');
+      check.setAttribute('aria-label',title);
+      check.checked = active(id);
+      check.onchange = () => {
+        prefs.enabled = check.checked ? [...prefs.enabled,id] : prefs.enabled.filter(x=>x!==id);
+        save();
+        paint();
+        if (get('enabled').checked) render();
+      };
+      row.append(info,check);
+      section.append(row);
+    }
+    container.append(section);
+  }
+  if (!container.childElementCount) container.textContent = 'No matching plugins.';
+}
+for (const id of ['search','category','enabled']) get(id).addEventListener('input',render);
+for (const id of ['theme','font','side',...Object.keys(range),...colors]) get(id).addEventListener('input',() => {
+  prefs[id] = Object.hasOwn(range,id) ? Number(get(id).value) : get(id).value;
+  if (id === 'theme') for (const name of colors) delete prefs[name];
+  save();
+  if (id === 'theme') syncFields();
+  else paint();
+});
+get('reset-colors').onclick = () => {
+  for (const id of colors) delete prefs[id];
+  save();
+  syncFields();
+};
+let imageRequest = 0;
+async function applyImage(read) {
+  const ticket = ++imageRequest;
+  try {
+    const value = await read();
+    const url = imageURL(value);
+    if (value && !url) throw Error('Choose a direct HTTPS image URL or a supported local image.');
+    if (url) {
+      status('Checking image…');
+      const image = new Image();
+      image.referrerPolicy = 'no-referrer';
+      image.src = url;
+      let timer;
+      try {
+        await Promise.race([image.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Image timed out.')),8000);})]);
+      } finally { clearTimeout(timer); }
+    }
+    if (ticket !== imageRequest) return;
+    prefs.background = url;
+    if (save()) status(url ? 'Background saved.' : 'Background cleared.');
+    syncFields();
+  } catch (error) {
+    if (ticket === imageRequest) status('Unable to load image. ' + error.message);
+  }
+}
+get('background-form').onsubmit = event => {event.preventDefault();void applyImage(()=>get('url').value.trim());};
+get('clear').onclick = () => void applyImage(()=>'');
+get('image').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  void applyImage(() => new Promise((resolve,reject) => {
+    if (file.size > 1000000) {reject(Error('Use a file under 1 MB.'));return;}
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error('Could not read the file.'));
+    reader.readAsDataURL(file);
+  }));
+};
+get('export').onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(prefs,null,2)],{type:'application/json'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'yapkit-preferences.json';
+  ui.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+get('import').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 1500000) throw Error('The file is too large.');
+    const data = JSON.parse(await file.text());
+    if (!data || !Array.isArray(data.enabled)) throw Error('Choose a YapKit preferences export.');
+    imageRequest++;
+    prefs = normalize(data);
+    if (save()) status('Preferences imported.');
+    syncFields();
+  } catch(error) {status(error.message);}
+};
+get('reset').onclick = () => {
+  if (!confirm('Reset all YapKit preferences?')) return;
+  imageRequest++;
+  prefs = normalize();
+  if (save()) status('Preferences reset.');
+  syncFields();
+};
+for(const button of ui.querySelectorAll('nav button')) button.onclick = () => {
+  for(const tab of ui.querySelectorAll('nav button')) {
+    tab.setAttribute('aria-pressed',tab===button);
+    get(tab.dataset.tab).hidden = tab!==button;
+  }
+  status('');
+};
+launcher.onclick = () => dialog.showModal();
+dialog.onclose = () => launcher.focus();
+
+const counter = document.createElement('output');
+counter.style.cssText = 'position:fixed;right:16px;bottom:64px;z-index:2147483645;background:#211b24;color:#f7edf8;border:1px solid #654c66;padding:4px 8px;border-radius:8px;font:12px system-ui;pointer-events:none';
+counter.hidden = true;
+document.body.append(counter);
+function refreshChat() {
+  const input = document.querySelector(composer);
+  const value = input?.value ?? input?.textContent ?? '';
+  counter.hidden = !active('counter') || document.activeElement !== input;
+  const count = value.trim() ? value.trim().split(/\s+/u).length : 0;
+  const label = [...value].length + ' characters · ' + count + (count === 1 ? ' word' : ' words');
+  if (counter.textContent !== label) counter.textContent = label;
+}
+let queued = false;
+function refreshSoon() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {queued = false;refreshChat();});
+}
+for(const name of ['input','focusin','focusout']) document.addEventListener(name,refreshSoon);
+
+document.addEventListener('keydown',event => {
+  if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.repeat || event.isComposing || event.defaultPrevented || dialog.open ||
+      event.target.closest?.('input,textarea,select,[contenteditable="true"]')) return;
+  const id = {KeyJ:'composer',End:'latest',Home:'oldest'}[event.code];
+  if (!id || !active(id)) return;
+  const input = document.querySelector(composer);
+  switch (id) {
+    case 'composer':
+      if (!input) return;
+      input.focus();
+      break;
+    case 'latest':
+    case 'oldest': {
+      const list = document.querySelector('.messages');
+      if (!list) return;
+      list.scrollTop = id === 'latest' ? list.scrollHeight : 0;
+      const items = list.querySelectorAll('.msg');
+      items[id === 'latest' ? items.length - 1 : 0]?.scrollIntoView({block:id === 'latest' ? 'end' : 'start'});
+      break;
+    }
+  }
+  event.preventDefault();
+});
+syncFields();
