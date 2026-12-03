@@ -42,6 +42,16 @@ const cssPlugins = [
   ['authors','Author label emphasis','Chat','Make names easier to distinguish visually','.msg-author{font-weight:750}'],
   ['replyedge','Reply preview marker','Chat','Mark quoted replies with a colored edge','.reply-preview{border-inline-start:2px solid var(--yk-accent);padding-inline-start:8px}'],
   ['timestamps','Tabular timestamps','Chat','Give timestamp digits a consistent width','.msg time,.msg-time{font-variant-numeric:tabular-nums}'],
+  ['retro-grid','Retro grid','Fun','Give chat a neon grid backdrop','.messages{background-image:linear-gradient(#a67cff22 1px,transparent 1px),linear-gradient(90deg,#a67cff22 1px,transparent 1px)!important;background-size:32px 32px!important}'],
+  ['comic','Comic cards','Fun','Add bold ink borders and offset shadows to messages','.messages .msg{border:2px solid #9e84be;border-radius:10px;box-shadow:3px 3px #9e84be;margin:6px 8px}'],
+  ['pixel','Pixel chat','Fun','Give chat a pixel-inspired finish','.messages .msg-text{font-family:monospace!important;letter-spacing:.06em}.messages img.emoji{image-rendering:pixelated}'],
+  ['starlight','Starlight','Fun','Scatter little points of light across chat','.messages{background-image:radial-gradient(circle at 21% 17%,#e2cdff83 1px,transparent 2px),radial-gradient(circle at 73% 64%,#a5dcff60 1px,transparent 2px)!important;background-size:79px 97px,131px 113px!important}'],
+  ['candy','Candy links','Fun','Give message links a candy-colored underline','.msg-text a{text-decoration:underline wavy #ff94d6!important;text-underline-offset:4px}'],
+  ['postcards','Postcard media','Fun','Frame attachments like instant photos','.msg-image,.msg-linkimgs img{border:5px solid #fff2dd;border-bottom-width:14px!important;box-shadow:0 4px 12px #0005}'],
+  ['arcade','Arcade hover','Fun','Light up a message when you hover it','.messages .msg:hover{box-shadow:inset 3px 0 #65ffd3,0 0 12px #65ffd33e}'],
+  ['ink','Ink filter','Fun','Give message images a monochrome ink treatment','.messages :is(.msg-image,.msg-linkimgs img):not(:hover){filter:grayscale(1) contrast(1.2)}'],
+  ['sparkle','Sparkle mentions','Fun','Add a small star beside mentioned messages','.messages .msg.mentioned .msg-text::before{content:"✦ ";color:var(--yk-accent)}'],
+  ['lift','Floating attachments','Fun','Lift attachments slightly on hover','@media(prefers-reduced-motion:no-preference){.messages :is(.msg-image,.msg-linkimgs img){transition:transform var(--yk-duration) ease}.messages :is(.msg-image,.msg-linkimgs img):hover{transform:translateY(-3px)}}'],
 ];
 const actionPlugins = [
   ['counter','Composer counter','Chat','Show character and word counts while typing'],

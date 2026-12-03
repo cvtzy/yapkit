@@ -36,3 +36,34 @@ footer{border-top:1px solid #4a384e;color:#dbc8dd;font-size:12px}footer a{color:
   background:linear-gradient(155deg,#ffffff20,#ffffff0b),#263650;
   border-color:#ceebff46;
 }
+
+:host{--yk-duration:220ms;--yk-offset:0px;--notch-edge:clamp(8px,2vw,24px);--yk-ease:cubic-bezier(.23,.82,.28,1)}
+:host([data-motion=spring]){--yk-ease:cubic-bezier(.18,1.28,.36,1)}
+.launcher{
+  right:var(--notch-edge);bottom:calc(env(safe-area-inset-bottom,0px) + var(--yk-offset));
+  display:flex;align-items:center;gap:7px;min-height:40px;padding:6px 11px;
+  border-radius:19px 19px 6px 6px;background:linear-gradient(145deg,#32283e,#16121d);
+  transition:padding var(--yk-duration) var(--yk-ease),gap var(--yk-duration) var(--yk-ease),background-color var(--yk-duration),transform var(--yk-duration) var(--yk-ease)
+}
+:host([data-side=left]) .launcher{left:var(--notch-edge);right:auto}
+.notch-mark{color:var(--accent);font-size:17px;line-height:1}
+.notch-label{max-width:65px;overflow:hidden;white-space:nowrap;transition:max-width var(--yk-duration) var(--yk-ease),opacity var(--yk-duration)}
+.notch-chevron{line-height:1;color:var(--accent);transition:transform var(--yk-duration)}
+:host([data-notch=icon]) .launcher:not(:hover,:focus-visible,[aria-expanded=true]){gap:0}
+:host([data-notch=icon]) .launcher:not(:hover,:focus-visible,[aria-expanded=true]) :is(.notch-label,.notch-chevron){max-width:0;overflow:hidden;opacity:0}
+.launcher:is(:hover,:focus-visible){transform:translateY(-3px);padding-inline:15px}
+.launcher[aria-expanded=true] .notch-chevron{transform:rotate(180deg)}
+dialog{position:fixed;inset:auto var(--notch-edge) calc(env(safe-area-inset-bottom,0px) + var(--yk-offset) + 48px) auto;margin:0;max-height:min(800px,calc(100dvh - var(--yk-offset) - 64px));transform-origin:bottom right}
+:host([data-side=left]) dialog{inset-inline:auto;left:var(--notch-edge);transform-origin:bottom left}
+@keyframes yk-panel-enter{from{opacity:0;transform:translateY(9px) scale(.975)}to{opacity:1;transform:none}}
+dialog[open]{animation:yk-panel-enter var(--yk-duration) var(--yk-ease)}
+main section:not([hidden]){animation:yk-panel-enter var(--yk-duration) ease-out}
+#developer>label{display:block;margin-top:12px}
+#custom-source{width:100%;border-radius:8px;background:#19151c;border:1px solid #56465a;color:#f3edf4;padding:10px;resize:vertical;font:13px ui-monospace,monospace}
+.developer-help{padding:9px 12px}
+#credits a{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){
+  .launcher,.notch-label,.notch-chevron{transition:none}
+  dialog[open],main section:not([hidden]){animation:none}
+  .launcher:is(:hover,:focus-visible){transform:none}
+}
