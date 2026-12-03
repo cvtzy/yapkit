@@ -3,51 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="YapKit adds themes, plugins, and quick tools to your Yapin experience.">
+<meta name="description" content="Explore YapKit for Yapin. Themes, plugins, and a customizable Dynamic Notch.">
 <title>YapKit · Make chat yours</title>
 <style>
-:root{color-scheme:dark;--bg:#131016;--text:#f8edf8;--muted:#d1bfd5;--accent:#f29cde;--line:#6c4e6f;font:16px/1.55 system-ui,sans-serif}
-*{box-sizing:border-box}
-body{margin:0;color:var(--text);background:radial-gradient(ellipse at 75% 8%,#4b224c 0,transparent 38%),var(--bg)}
-a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-header,main,footer{max-width:1080px;margin:auto;padding-inline:24px}
-header,footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:20px}
-header{border-bottom:1px solid var(--line)}
-.brand{font-size:1.2rem;font-weight:850;color:var(--text);text-decoration:none}
-.hero{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:36px;padding-block:clamp(42px,9vw,100px)}
-h1,h2,p{margin:0}h1{font-size:clamp(3rem,9vw,7rem);letter-spacing:-.075em;line-height:.94;max-width:10ch}
-h2{font-size:1.2rem;margin-bottom:6px}p{color:var(--muted)}
-.version{display:inline-block;margin-bottom:16px;color:var(--accent);font:700 .9rem ui-monospace,monospace}
-.hero p{max-width:44ch;margin-top:20px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.actions a{padding:9px 13px;border:1px solid var(--line);border-radius:11px;font-weight:700;text-decoration:none}
-.actions a:first-child{background:var(--accent);color:#241728;border-color:transparent}
-.demo,.card{border:1px solid var(--line);border-radius:18px;background:#281c2cc7;padding:18px}
-.demo{box-shadow:0 20px 50px #0006;transform:rotate(-2deg)}
-.demo code{display:block;white-space:normal;color:#f5c4ed;margin-top:10px}
-.demo p{margin-top:6px}
-.dock{margin:22px auto 0;width:max-content;border:1px solid var(--line);border-radius:18px 18px 5px 5px;padding:6px 12px;background:#1b1421;color:var(--accent);font-weight:750}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.guide{margin-top:42px;padding-block:20px;border-top:1px solid var(--line)}.guide ol{padding-left:20px;color:var(--muted)}
-footer{color:var(--muted);font-size:.9rem}
-@media(max-width:720px){.hero,.cards{grid-template-columns:1fr}.demo{transform:none}}
+:root{color-scheme:dark;--bg:#171114;--ink:#fff2f4;--muted:#d7bdc6;--accent:#ffabc8;--line:#704b59;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 80% 10%,#532333,transparent 48%),var(--bg)}a{color:var(--accent)}:focus-visible{outline:2px solid #ffd0e0;outline-offset:4px}
+header,main,footer{width:min(1100px,calc(100% - 36px));margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:18px 0}header{border-bottom:1px solid var(--line)}header nav{display:flex;gap:18px}.brand{color:var(--ink);font-weight:850;text-decoration:none}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:clamp(24px,6vw,68px);min-height:80svh;padding:65px 0;perspective:1050px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(3.5rem,9vw,7.25rem);letter-spacing:-.09em;line-height:.93;max-width:9ch}h2{font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-.045em;line-height:1.1}
+.version{display:inline-block;margin-bottom:14px;color:var(--accent);font:700 .9rem ui-monospace,monospace}.hero p{max-width:43ch;margin-top:20px}p,li{color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:23px}.action{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:750;text-decoration:none}.action.primary{background:var(--accent);color:#2c1520;border-color:transparent}
+.scene{--tilt:-9deg;--yaw:-12deg;--lift:0px;position:relative;transform-style:preserve-3d;transform:translateY(var(--lift)) rotateX(var(--tilt)) rotateY(var(--yaw));will-change:transform}
+.window{overflow:hidden;border:1px solid #ad657e;border-radius:22px;background:#25191e;box-shadow:0 30px 75px #080306b3}.bar{height:53px;display:grid;place-content:center;background:linear-gradient(90deg,#7c293d,#592234)}.notch{padding:5px 14px;border-radius:0 0 13px 13px;background:#1b1117;color:#ffd0e0;font:750 14px system-ui;letter-spacing:.03em}
+.mock{display:grid;grid-template-columns:24% 1fr;min-height:230px}.rail{background:#38232c;padding:19px 12px;color:#eed0db;font-size:.85rem}.rail span{display:block;margin-bottom:10px}.conversation{display:grid;align-content:center;gap:10px;padding:16px}.bubble{border:1px solid #684550;border-radius:11px;background:#402b33;padding:8px 11px;color:#ffe8f0;font-size:.85rem}.bubble:nth-child(2){background:#503042}
+.float{position:relative;width:max-content;max-width:90%;margin:-12px 0 0 auto;padding:6px 12px;border:1px solid #bd7790;border-radius:10px;background:#361f2b;color:#ffcee0;transform:translateZ(42px)}
+section.content{padding:32px 0;border-top:1px solid var(--line)}[role=tablist]{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}button{font:inherit;color:inherit;cursor:pointer} [role=tab]{border:1px solid var(--line);border-radius:9px;background:#2d1c24;padding:7px 11px}[role=tab][aria-selected=true]{background:#ffd0e0;color:#2c1520;border-color:transparent}
+.panel{min-height:150px;padding:19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(140deg,#38242e,#25181e)}.panel p{margin-top:7px;max-width:72ch}.panel.reveal{animation:enter .32s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}[hidden]{display:none!important}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+@media(max-width:720px){.hero{grid-template-columns:1fr;min-height:auto;padding:48px 0;gap:36px}.scene{--yaw:0deg!important;--tilt:0deg!important}.mock{min-height:185px}}
+@media(prefers-reduced-motion:reduce){.scene,.float{transform:none;will-change:auto}.panel.reveal{animation:none}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#">✦ YapKit</a><a href="https://github.com/cvtzy/yapkit">GitHub ↗</a></header>
+<header><a class="brand" href="#">✦ YapKit</a><nav aria-label="Main"><a href="#features">Features</a><a href="#install">Install</a><a href="https://github.com/cvtzy/yapkit">GitHub ↗</a></nav></header>
 <main>
-<section class="hero">
-  <div><span class="version">VERSION 1.2.5</span><h1>Make chat yours.</h1><p>Customize Yapin with 91 themes, 57 plugins, and a settings panel that remembers your choices on this device.</p>
-  <div class="actions"><a href="https://github.com/cvtzy/yapkit/releases">App downloads</a><a href="#bookmarklet">Set up the bookmarklet</a></div></div>
-  <div class="demo"><h2>Dynamic Notch</h2><p>Optional quick tools at the top of chat.</p><code>AI · Calendar · Call</code><div class="dock" aria-hidden="true">✦ YapKit &nbsp; 9:41</div></div>
+<section class="hero" aria-labelledby="hero-title">
+  <div><span class="version">VERSION 1.2.5</span><h1 id="hero-title">Make chat yours.</h1><p>Give Yapin a new look with 91 themes, 57 opt-in plugins, and quick tools that remember your settings on this device.</p>
+  <div class="actions"><a class="action primary" href="https://github.com/cvtzy/yapkit/releases/tag/yapkit-v1.2.5">Download YapKit</a><a class="action" href="#install">Get the bookmarklet</a></div></div>
+  <div class="scene" aria-hidden="true">
+    <div class="window"><div class="bar"><div class="notch">✦ YapKit &nbsp; 9:41</div></div>
+    <div class="mock"><div class="rail"><span># lounge</span><span># themes</span><span># ideas</span></div>
+    <div class="conversation"><div class="bubble">Anyone tried Liquid Glass?</div><div class="bubble">Just added it with the Retro Grid plugin ✦</div></div></div></div>
+    <div class="float">Liquid Glass</div>
+  </div>
 </section>
-<section class="cards" aria-label="What you can do">
-  <article class="card"><h2>Style your chat</h2><p>Try Liquid Glass, create your own palette, add a wallpaper, and tune spacing and motion.</p></article>
-  <article class="card"><h2>Keep tools nearby</h2><p>The top notch has a clock, calendar notes, saved AI chats, and access to Yapin’s visible call controls.</p></article>
-  <article class="card"><h2>Ask YapKit</h2><p>Toggle plugins with commands like “enable Retro grid.” Desktop users can also ask questions or analyze a selected image with their own Groq key.</p></article>
+<section class="content" id="features" aria-labelledby="feature-title">
+  <h2 id="feature-title">Find your setup</h2>
+  <div id="feature-tabs" hidden role="tablist" aria-label="Explore features">
+    <button type="button" role="tab" id="tab-themes" aria-controls="themes" aria-selected="true">Themes</button>
+    <button type="button" role="tab" id="tab-plugins" aria-controls="plugins" aria-selected="false" tabindex="-1">Plugins</button>
+    <button type="button" role="tab" id="tab-notch" aria-controls="notch" aria-selected="false" tabindex="-1">Dynamic Notch</button>
+    <button type="button" role="tab" id="tab-assistant" aria-controls="assistant" aria-selected="false" tabindex="-1">Assistant</button>
+  </div>
+  <article id="themes" class="panel"><h3>91 themes, two collections</h3><p>Pick from 36 YapKit palettes, including Liquid Glass, or explore 55 original Yap++ themes in their own group. Fine-tune color, type, spacing, and wallpapers.</p></article>
+  <article id="plugins" class="panel"><h3>57 opt-in plugins</h3><p>Try Retro Grid, Starlight, and Comic Cards, or use readable text and reduced motion tools. Preview and save local visual rules in the Developer panel.</p></article>
+  <article id="notch" class="panel"><h3>Quick tools at the top</h3><p>Turn on Dynamic Notch from the top of the Plugins list. It sits at the top center of Yapin with a clock, local calendar notes, saved AI chats, and a shortcut to focus Yapin’s visible call controls.</p></article>
+  <article id="assistant" class="panel"><h3>Chat with yapkit:latest</h3><p>Save, rename, and delete conversations on your device. Commands such as “enable Retro grid” run locally. General questions and image analysis use Groq in the desktop app with your own <code>GROQ_API_KEY</code>.</p></article>
 </section>
-<section class="guide" id="bookmarklet"><h2>Install the bookmarklet</h2><ol><li>Open the <a href="https://raw.githubusercontent.com/cvtzy/yapkit/main/release/bookmarklet.txt">bookmarklet text</a> and copy the whole line.</li><li>Paste it into the URL field of a new bookmark.</li><li>Click that bookmark while you’re on Yapin. Enable Dynamic Notch from the top of the Plugins panel.</li></ol></section>
+<section class="content" id="install"><h2>Install YapKit</h2>
+  <p>Choose a Windows, macOS, Linux, or Android installer from the <a href="https://github.com/cvtzy/yapkit/releases/tag/yapkit-v1.2.5">v1.2.5 release</a>, or set up the bookmarklet.</p>
+  <ol><li>Copy the full line from the <a href="https://raw.githubusercontent.com/cvtzy/yapkit/main/release/bookmarklet.txt">bookmarklet text</a>.</li><li>Paste it into the URL field of a new bookmark.</li><li>Click that bookmark on <a href="https://www.yapin.gg/">Yapin</a>. Click it again after a refresh.</li></ol>
+</section>
 </main>
-<footer><span>Created by cvtzy · Inspired by Yapin</span><a href="https://github.com/cvtzy/yapkit">Source code ↗</a></footer>
+<footer><span>Created by cvtzy · Inspired by Yapin</span><a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE">Theme attribution ↗</a></footer>
+<script>
+const tablist = document.getElementById('feature-tabs');
+const tabs = [...tablist.querySelectorAll('[role=tab]')];
+function selectTab(selected, moveFocus) {
+  for (const tab of tabs) {
+    const active = tab === selected;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    const panel = document.getElementById(tab.getAttribute('aria-controls'));
+    panel.hidden = !active;
+    panel.classList.toggle('reveal',active);
+  }
+  if (moveFocus) selected.focus();
+}
+for (const tab of tabs) {
+  const panel = document.getElementById(tab.getAttribute('aria-controls'));
+  panel.setAttribute('role','tabpanel');
+  panel.setAttribute('aria-labelledby',tab.id);
+  panel.tabIndex = 0;
+  tab.addEventListener('click',()=>selectTab(tab,false));
+}
+tablist.addEventListener('keydown',event => {
+  const index = tabs.indexOf(event.target);
+  const last = tabs.length - 1;
+  const next = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+last)%tabs.length,Home:0,End:last}[event.key];
+  if (index < 0 || next === undefined) return;
+  event.preventDefault();
+  selectTab(tabs[next],true);
+});
+selectTab(tabs[0],false);
+tablist.hidden = false;
+
+const scene = document.querySelector('.scene');
+const hero = document.querySelector('.hero');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let frame = 0;
+function renderScroll() {
+  frame = 0;
+  if (reduce.matches) return;
+  const progress = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight));
+  scene.style.setProperty('--tilt',(-9+19*progress)+'deg');
+  scene.style.setProperty('--yaw',(-12+22*progress)+'deg');
+  scene.style.setProperty('--lift',(45*progress)+'px');
+}
+function scheduleScroll() {
+  if (!frame && !reduce.matches) frame = requestAnimationFrame(renderScroll);
+}
+window.addEventListener('scroll',scheduleScroll,{passive:true});
+window.addEventListener('resize',scheduleScroll);
+reduce.addEventListener('change',scheduleScroll);
+scheduleScroll();
+</script>
 </body>
 </html>
