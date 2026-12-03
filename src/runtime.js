@@ -2,8 +2,9 @@ const key = 'yapkit.rebuild.preferences';
 const all = [...cssPlugins, ...actionPlugins];
 const range = {size:[12,25,15], line:[12,22,15], radius:[0,24,8], opacity:[0,100,45]};
 const fonts = {default:'inherit', system:'system-ui,sans-serif', round:'ui-rounded,system-ui,sans-serif', mono:'ui-monospace,monospace', serif:'Georgia,serif', verdana:'Verdana,sans-serif'};
+const tabs = ['plugins','look','profile'];
 const colors = ['accent','surface','panel','text'];
-const defaults = {theme:'',font:'default',side:'right',background:'',enabled:[],...Object.fromEntries(Object.entries(range).map(([id,[,,v]])=>[id,v]))};
+const defaults = {theme:'',font:'default',side:'right',background:'',enabled:[],tab:'plugins',category:'',enabledOnly:false,...Object.fromEntries(Object.entries(range).map(([id,[,,v]])=>[id,v]))};
 const color = value => typeof value === 'string' && /^#[a-f\d]{6}$/i.test(value);
 function imageURL(value) {
   if (typeof value !== 'string' || value.length > 1400000) return '';
@@ -24,6 +25,9 @@ function normalize(input) {
   if (Object.hasOwn(palettes,input.theme) || Object.hasOwn(LEGACY_THEMES,input.theme)) p.theme = input.theme;
   if (Object.hasOwn(fonts,input.font)) p.font = input.font;
   if (input.side === 'left') p.side = 'left';
+  if (tabs.includes(input.tab)) p.tab = input.tab;
+  if (all.some(plugin => plugin[2] === input.category)) p.category = input.category;
+  p.enabledOnly = input.enabledOnly === true;
   p.background = imageURL(input.background);
   for (const id of colors) if (color(input[id])) p[id] = input[id];
   for (const [id,[min,max]] of Object.entries(range)) {
@@ -111,9 +115,12 @@ const palette = () => (palettes[prefs.theme] || ['#211b24','#302832','#f098d7','
   .map((value,i) => prefs[['surface','panel','accent','text'][i]] || value);
 function paint() {
   const [surface,panel,accent,text] = palette();
+  const glass = prefs.theme === 'Liquid Glass';
+  root.dataset.theme = glass ? 'glass' : '';
   const builtIn = Object.hasOwn(palettes,prefs.theme);
   const url = prefs.background ? `url(${JSON.stringify(prefs.background)})` : '';
   root.dataset.side = prefs.side;
+  root.toggleAttribute('data-wallpaper', Boolean(url));
   root.style.setProperty('--accent',accent);
   get('preview').style.backgroundColor = surface;
   get('preview').style.backgroundImage = url;
@@ -128,12 +135,29 @@ function paint() {
       `.app :is(.msg-text,${composer}){${prefs.font !== 'default' ? 'font-family:'+fonts[prefs.font]+'!important;' : ''}font-size:${prefs.size}px!important;line-height:${prefs.line/10}!important}`,
     prefs.radius !== 8 && `.app :is(.composer-box,.msg-image,.link-preview){border-radius:${prefs.radius}px!important}`,
     url && `html:root{background-color:${surface}!important;background-image:linear-gradient(rgb(20 21 25 / ${1-prefs.opacity/100}),rgb(20 21 25 / ${1-prefs.opacity/100})),${url}!important;background-position:center!important;background-size:cover!important;background-attachment:fixed!important}html:root body,html:root .app,html:root .app :is(.main,.chat,.messages,.messages-inner,.chat-wrap){background:transparent!important}`,
+    glass && `
+      html:root:not(:has(yapkit-ui[data-wallpaper])) {
+        background:radial-gradient(ellipse at 12% 10%,#5177bd88,transparent 54%),radial-gradient(ellipse at 90% 80%,#6951a477,transparent 55%),${surface}!important;
+      }
+      html:root body,html:root .app,html:root .app :is(.main,.chat,.messages,.messages-inner,.chat-wrap) {
+        background:transparent!important;
+      }
+      html:root .app :is(nav.rail,aside.sidebar,aside.side-panel,.main-head,.composer-box) {
+        background-color:rgb(from ${panel} r g b / .73)!important;
+        backdrop-filter:blur(18px) saturate(1.3);
+        border:1px solid #d6eaff35;
+        box-shadow:inset 0 1px #ffffff24,0 8px 25px #0b102532;
+      }
+    `,
     ...cssPlugins.filter(([id])=>active(id)).map(p=>p[4])
   ].filter(Boolean).join('\n'));
   refreshChat();
 }
 function syncFields() {
   for (const id of ['theme','font','side',...Object.keys(range)]) get(id).value = prefs[id];
+  get('category').value = prefs.category;
+  get('enabled').checked = prefs.enabledOnly;
+  showTab();
   const [surface,panel,accent,text] = palette();
   for (const [id,value] of Object.entries({surface,panel,accent,text})) get(id).value = value;
   get('url').value = prefs.background.startsWith('https:') ? prefs.background : '';
@@ -181,7 +205,13 @@ function render() {
   }
   if (!container.childElementCount) container.textContent = 'No matching plugins.';
 }
-for (const id of ['search','category','enabled']) get(id).addEventListener('input',render);
+get('search').addEventListener('input',render);
+for (const id of ['category','enabled']) get(id).addEventListener('input',() => {
+  prefs.category = get('category').value;
+  prefs.enabledOnly = get('enabled').checked;
+  save();
+  render();
+});
 for (const id of ['theme','font','side',...Object.keys(range),...colors]) get(id).addEventListener('input',() => {
   prefs[id] = Object.hasOwn(range,id) ? Number(get(id).value) : get(id).value;
   if (id === 'theme') for (const name of colors) delete prefs[name];
@@ -264,13 +294,28 @@ get('reset').onclick = () => {
   if (save()) status('Preferences reset.');
   syncFields();
 };
-for(const button of ui.querySelectorAll('nav button')) button.onclick = () => {
-  for(const tab of ui.querySelectorAll('nav button')) {
-    tab.setAttribute('aria-pressed',tab===button);
-    get(tab.dataset.tab).hidden = tab!==button;
+const tabButtons = ui.querySelectorAll('nav button');
+function showTab() {
+  for (const tab of tabButtons) {
+    const selected = tab.dataset.tab === prefs.tab;
+    tab.setAttribute('aria-pressed',selected);
+    get(tab.dataset.tab).hidden = !selected;
   }
+}
+for (const button of tabButtons) button.onclick = () => {
+  prefs.tab = button.dataset.tab;
   status('');
+  save();
+  showTab();
 };
+window.addEventListener('storage', event => {
+  if (event.storageArea !== localStorage || (event.key !== key && event.key !== null)) return;
+  try {
+    prefs = normalize(JSON.parse(event.newValue));
+    imageRequest++;
+    syncFields();
+  } catch {}
+});
 launcher.onclick = () => dialog.showModal();
 dialog.onclose = () => launcher.focus();
 

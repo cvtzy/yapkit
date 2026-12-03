@@ -12,7 +12,7 @@ void (async () => {
   status.textContent = 'Checking GitHub for YapKit updates…';
   document.documentElement.append(status);
 
-  const base = 'https://raw.githubusercontent.com/cvtzy/yapkit-rebuilt/main/release/';
+  const base = 'https://raw.githubusercontent.com/cvtzy/yapkit/main/release/';
   async function request(file) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
