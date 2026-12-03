@@ -111,7 +111,7 @@ ui.innerHTML = `
     <section id="credits" hidden>
       <h2>YapKit</h2><p>Created and maintained by <strong>cvtzy</strong>.</p>
       <h2>Inspiration</h2><p><a href="https://www.yapin.gg/" rel="noopener noreferrer" target="_blank">Yapin</a> inspired YapKit and is the platform it’s built for.</p>
-      <h2>Bundled themes</h2><p>Attribution for themes bundled with YapKit is listed in the <a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE" rel="noopener noreferrer" target="_blank">NOTICE</a>.</p>
+      <h2>Bundled themes</h2><p>The original Yap++ themes are credited in the <a href="https://github.com/cvtzy/yapkit/blob/main/NOTICE" rel="noopener noreferrer" target="_blank">NOTICE</a>.</p>
     </section>
   </main>
   <p class="status" role="status"></p><footer><span>YapKit · cvtzy</span><a href="https://github.com/cvtzy/yapkit" rel="noopener noreferrer" target="_blank">GitHub ↗</a></footer>
@@ -126,15 +126,25 @@ function save() {
   try { localStorage.setItem(key,JSON.stringify(prefs)); return true; }
   catch { status('Could not save preferences in this browser.'); return false; }
 }
-function options(id, entries) {
+function options(id, entries, groupLabel) {
+  const select = get(id);
+  const container = groupLabel ? document.createElement('optgroup') : select;
+  if (groupLabel) {
+    container.label = groupLabel;
+    select.append(container);
+  }
   for (const [value,label] of entries) {
     const item = document.createElement('option');
     item.value = value;
     item.textContent = label;
-    get(id).append(item);
+    container.append(item);
   }
 }
-options('theme',[['','Yappin default'],...Object.keys(palettes).map(x=>[x,x]),...Object.keys(LEGACY_THEMES).map(x=>[x,'YapKit · '+x.replace(/\.css$/,'').replaceAll('_',' ')])]);
+options('theme',[['','Yapin default']]);
+options('theme',Object.keys(palettes).map(name=>[name,name]),'YapKit palettes');
+options('theme',Object.keys(LEGACY_THEMES).map(file=>[
+  file,'Yap++ · '+file.replace(/\.css$/,'').replaceAll('_',' ')
+]),'Original Yap++ themes');
 options('font',[['default','Yappin default'],['system','System sans'],['round','Rounded'],['mono','Monospace'],['serif','Georgia'],['verdana','Verdana']]);
 const groups = ['Quick tools',...new Set(all.slice(1).map(p=>p[2]).sort())];
 options('category',[['','All categories'],...groups.map(x=>[x,x])]);

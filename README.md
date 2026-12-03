@@ -3,7 +3,7 @@
 A fully original, unofficial Yappin add-on by cvtzy. It applies local controls to the page you already have open.
 
 - 46 opt-in plugins across chat, layout, media, shortcuts, appearance, and accessibility
-- 91 theme choices, including 36 palettes and 55 bundled themes
+- 91 theme choices, including 36 YapKit palettes and 55 original Yap++ themes
 - Palette overrides, font and text sizing, line spacing, corner radius, launcher placement, and local or HTTPS backgrounds
 - JSON preference import/export, with all settings kept in your browser
 - Bookmarklet and desktop/Android wrapper sources

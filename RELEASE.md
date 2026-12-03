@@ -1,1 +1,1 @@
-YapKit 1.2.4 updates the Credits panel, bundled theme labels, and README to use YapKit branding.
+YapKit 1.2.5 gives original Yap++ themes their own section in the theme picker and restores their attribution. Existing theme selections carry over.
